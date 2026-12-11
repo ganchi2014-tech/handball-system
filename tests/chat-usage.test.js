@@ -267,3 +267,14 @@ describe('33章に足した部の言葉（2026-11-20）', () => {
     }
   });
 });
+
+describe('GKの頭に当てたときの罰則と再開（2026-12-11 本人の質問）', () => {
+  for (const q of ['gkの顔に当てて退場になった時の再会場所は？', 'GKの頭に当てた', '7mでキーパーの頭に当たったら']) {
+    it(`「${q}」→ 30章の2分退場（第8条8d）と再開`, () => {
+      const r = reply(q);
+      expect(r.head.id.startsWith('30-')).toBe(true);
+      expect(r.html).toContain('8d');
+      expect(r.html).toContain('フリースロー');
+    });
+  }
+});
