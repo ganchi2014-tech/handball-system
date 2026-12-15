@@ -4,6 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import crypto from 'node:crypto';
 
 const repoRoot = path.dirname(fileURLToPath(import.meta.url));
 
@@ -39,8 +40,24 @@ function sharedRootAssets() {
   };
 }
 
+// 辞書の中身から作る短い版番号。辞書.md の取得URLに ?v= として付ける。
+// 中身が変わるとURLが変わるので、ブラウザ保存（force-cache）やSWの保存に古い版が残っていても
+// 新しい版を取りに行く。条件付きGET（If-None-Match）は使わない（下の⚠参照）。
+function dictionaryVersion() {
+  const dir = path.join(repoRoot, 'dictionary');
+  const h = crypto.createHash('sha256');
+  for (const name of fs.readdirSync(dir).filter((n) => n.endsWith('.md')).sort()) {
+    h.update(name);
+    h.update(fs.readFileSync(path.join(dir, name)));
+  }
+  return h.digest('hex').slice(0, 10);
+}
+
 export default defineConfig({
   root: 'app',
+  define: {
+    __DICT_VERSION__: JSON.stringify(dictionaryVersion()),
+  },
   // 相対base: GitHub Pagesの /handball-system/（切替後）でも /handball-system/next/（並走中）でも動く
   base: './',
   plugins: [
