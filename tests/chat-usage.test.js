@@ -278,3 +278,21 @@ describe('GKの頭に当てたときの罰則と再開（2026-12-11 本人の質
     });
   }
 });
+
+describe('顧問の言葉の見直し（2026-12-15 本人の了承）', () => {
+  it('「緊張したら？」→ 18章「緊張との向き合い方」', () => {
+    const r = reply('緊張したら？');
+    expect(r.head.id.startsWith('18-')).toBe(true);
+    expect(r.head.title).toContain('緊張との向き合い方');
+  });
+  it('「シュートどこ狙う？」→ 33章「シュートのねらい」', () => {
+    const r = reply('シュートどこ狙う？');
+    expect(r.head.id.startsWith('33-')).toBe(true);
+    expect(r.head.title).toContain('シュートのねらい');
+  });
+  it('「フェイントが効くキーパーは？」→ 05章「GKタイプ別」と顧問の言葉', () => {
+    const r = reply('フェイントが効くキーパーは？');
+    expect(r.head.id.startsWith('05-')).toBe(true);
+    expect(r.html).toContain('先に動くキーパーに効く');
+  });
+});
