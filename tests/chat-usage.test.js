@@ -296,3 +296,20 @@ describe('顧問の言葉の見直し（2026-12-15 本人の了承）', () => {
     expect(r.html).toContain('先に動くキーパーに効く');
   });
 });
+
+describe('33章との突き合わせ（2026-12-15 本人の確認）', () => {
+  for (const q of ['ポストを守るときどこに立つ？', 'ポストDFの立ち位置']) {
+    it(`「${q}」→ 06章「ポストDFの原則」の「ポストとボールの間」`, () => {
+      const r = reply(q);
+      expect(r.head.id.startsWith('06-')).toBe(true);
+      expect(r.html).toContain('ポストOFとボールの間');
+    });
+  }
+  for (const q of ['GKのタイプが分からないときは？', 'キーパーのタイプがわからない']) {
+    it(`「${q}」→ 05章、タイプを予想して勝負しに行く`, () => {
+      const r = reply(q);
+      expect(r.head.id.startsWith('05-')).toBe(true);
+      expect(r.html).toContain('予想して勝負しに行く');
+    });
+  }
+});
