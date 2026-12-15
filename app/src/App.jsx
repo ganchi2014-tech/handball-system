@@ -21,6 +21,8 @@ import { DecideOne, DeclWhere } from './components/decide.jsx';
 import { declWhere, MENTAL_APP_URL, isFromMental } from './lib/declWhere.js';
 import { linkPinHash, isPin4, LINK_TRY_SLOTS } from './lib/linkPin.js';
 // パネルはモーダルを開いたときだけロード（メインチャンク肥大防止。firebase とは無関係の小チャンク）
+// 辞書の版番号（ビルド時に vite.config.mjs の define が辞書の中身から作る）。テスト等で未定義なら空。
+const DICT_VERSION = typeof __DICT_VERSION__ !== 'undefined' ? __DICT_VERSION__ : '';
 const ConnectPanel = React.lazy(() => import('./components/connect.jsx').then(m => ({ default: m.ConnectPanel })));
 import { Playbook } from './components/playbook.jsx';
 import { GText } from './components/GText.jsx';
@@ -810,7 +812,9 @@ function App() {
         let done = 0;
         await Promise.all(DICT_FILES.map(async (f) => {
           try {
-            const res = await fetch(`./dictionary/${f.name}`, { cache: 'force-cache' });
+            // ?v= は辞書の中身から作る版番号（vite.config.mjs の define）。中身が変わるとURLが変わり、
+            // 一度開いた端末でも新しい辞書が届く。force-cache のまま＝条件付きGETはしない。
+            const res = await fetch(`./dictionary/${f.name}?v=${DICT_VERSION}`, { cache: 'force-cache' });
             if (!res.ok) throw new Error('HTTP ' + res.status);
             const md = await res.text();
             const sections = splitSections(md, f);
